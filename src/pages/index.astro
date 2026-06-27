@@ -1,0 +1,299 @@
+---
+type IgPost = { id: string; url: string; permalink: string };
+let igPosts: IgPost[] = [];
+
+const rapidKey = import.meta.env.RAPIDAPI_KEY;
+if (rapidKey) {
+  try {
+    const res = await fetch(
+      'https://instagram-scraper-20251.p.rapidapi.com/userposts/?username_or_id=beattomar',
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'x-rapidapi-host': 'instagram-scraper-20251.p.rapidapi.com',
+          'x-rapidapi-key': rapidKey,
+        },
+      }
+    );
+    const data = await res.json();
+    // Response shape varies — handles both common formats
+    const items = data?.data?.items ?? data?.items ?? data?.posts ?? [];
+    igPosts = items
+      .slice(0, 6)
+      .map((p: any) => ({
+        id: String(p.pk ?? p.id),
+        url:
+          p.image_versions2?.candidates?.[0]?.url ??
+          p.thumbnail_url ??
+          p.display_url ??
+          p.image_url ??
+          '',
+        permalink: p.permalink ?? `https://www.instagram.com/p/${p.code ?? p.shortcode}/`,
+      }))
+      .filter((p: IgPost) => p.url);
+  } catch (e) {
+    console.warn('[instagram] fetch failed, using placeholders:', e);
+  }
+}
+
+const usePlaceholders = igPosts.length === 0;
+
+const services = [
+  {
+    icon: '🏋️',
+    title: 'Personal Training',
+    desc: 'Treino individualizado e adaptado aos teus objetivos. Força, resistência, composição corporal — com acompanhamento total.',
+  },
+  {
+    icon: '🤸',
+    title: 'Pilates de Equipamentos',
+    desc: 'Pilates em reformer e outros equipamentos. Mobilidade, postura e controlo muscular de forma precisa e eficaz.',
+  },
+  {
+    icon: '👥',
+    title: 'Aulas de Grupo',
+    desc: 'Treina em grupo com alta energia. Das aulas funcionais ao HYROX — ambiente que motiva e resultados que aparecem.',
+  },
+  {
+    icon: '⚡',
+    title: 'Treino Híbrido',
+    desc: 'Combina presencial e remoto sem perder qualidade. O programa adapta-se a ti, não o contrário.',
+  },
+];
+
+const igTiles = [
+  { bg: 'linear-gradient(135deg, #0B6E5C 0%, #084d40 100%)', label: 'Nutrição no HYROX' },
+  { bg: 'linear-gradient(135deg, #1a1a1a 0%, #0B6E5C55 100%)', label: 'Pilates reformer' },
+  { bg: 'linear-gradient(135deg, #F2C74420 0%, #0B6E5C80 100%)', label: 'Treino funcional' },
+  { bg: 'linear-gradient(135deg, #0B6E5C80 0%, #F2C74415 100%)', label: 'Personal Training' },
+  { bg: 'linear-gradient(135deg, #F2C74430 0%, #1a1a1a 100%)', label: 'Aulas de grupo' },
+  { bg: 'linear-gradient(135deg, #0B6E5C40 0%, #0B6E5C 100%)', label: 'BEATT' },
+];
+---
+
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BEATT — Personal Training · Pilates · Tomar</title>
+    <meta name="description" content="Estúdio de fitness em Tomar. Personal Training, Pilates de Equipamentos e Aulas de Grupo." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+    <style>
+      .reveal {
+        opacity: 0;
+        transform: translateY(32px);
+        transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .ig-tile {
+        aspect-ratio: 1;
+        position: relative;
+        overflow: hidden;
+        border-radius: 3px;
+        display: block;
+      }
+      .ig-tile::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(242, 199, 68, 0);
+        transition: background 0.25s ease;
+      }
+      .ig-tile:hover::after {
+        background: rgba(242, 199, 68, 0.08);
+      }
+    </style>
+  </head>
+
+  <body class="bg-black text-white font-sans antialiased">
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center bg-black/80 backdrop-blur-md border-b border-white/5">
+      <span class="text-lg font-black tracking-[0.2em] text-gold">BEATT</span>
+      <a
+        href="https://instagram.com/beattomar"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-sm text-white/50 hover:text-white transition-colors duration-200"
+      >
+        @beattomar
+      </a>
+    </nav>
+
+    <!-- Hero -->
+    <section
+      class="min-h-screen flex flex-col justify-center items-center text-center px-6 pt-20"
+      style="background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(11,110,92,0.18) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 80% 100%, rgba(242,199,68,0.06) 0%, transparent 50%), #000;"
+    >
+      <p class="text-gold text-xs font-semibold tracking-[0.4em] uppercase mb-8">
+        Personal Training &nbsp;·&nbsp; Pilates &nbsp;·&nbsp; Grupo
+      </p>
+      <h1 class="text-8xl md:text-[11rem] font-black tracking-tighter leading-none mb-6">
+        BEATT
+      </h1>
+      <p class="text-lg md:text-xl text-white/50 max-w-md mb-12 leading-relaxed">
+        Um novo estúdio. Uma nova energia.<br />Contamos contigo.
+      </p>
+      <a
+        href="#contacto"
+        class="bg-gold text-black font-bold px-8 py-4 rounded-full text-sm tracking-wide hover:bg-yellow-300 transition-colors duration-200"
+      >
+        Marca a tua aula
+      </a>
+    </section>
+
+    <!-- Serviços -->
+    <section id="servicos" class="py-28 px-6">
+      <div class="max-w-5xl mx-auto">
+        <p class="text-gold text-xs font-semibold tracking-[0.4em] uppercase mb-4 text-center reveal">Serviços</p>
+        <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">O que fazemos</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {services.map(({ icon, title, desc }, i) => (
+            <div
+              class="border border-white/8 rounded-2xl p-8 hover:border-teal transition-colors duration-300 bg-white/[0.02] reveal"
+              style={`transition-delay: ${i * 100}ms`}
+            >
+              <div class="text-4xl mb-5">{icon}</div>
+              <h3 class="text-xl font-semibold mb-3">{title}</h3>
+              <p class="text-white/45 leading-relaxed text-sm">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Sobre -->
+    <section id="sobre" class="py-28 px-6">
+      <div class="max-w-2xl mx-auto text-center">
+        <p class="text-gold text-xs font-semibold tracking-[0.4em] uppercase mb-4 reveal">Sobre</p>
+        <h2 class="text-4xl md:text-5xl font-bold mb-8 reveal">Movimento como autocuidado</h2>
+        <p class="text-white/50 text-lg leading-relaxed reveal">
+          O BEATT nasceu da crença de que o movimento transforma — o corpo e a mente.
+          Em Tomar, criámos um espaço onde cada pessoa encontra o seu ritmo,
+          com profissionais dedicados e um ambiente que motiva de verdade.
+        </p>
+      </div>
+    </section>
+
+    <!-- Instagram -->
+    <section id="instagram" class="py-28 px-6">
+      <div class="max-w-4xl mx-auto">
+        <p class="text-gold text-xs font-semibold tracking-[0.4em] uppercase mb-4 text-center reveal">Instagram</p>
+        <h2 class="text-4xl md:text-5xl font-bold text-center mb-3 reveal">@beattomar</h2>
+        <p class="text-white/35 text-center text-sm mb-12 reveal">Segue o nosso dia a dia</p>
+
+        <div class="grid grid-cols-3 gap-1 mb-8 reveal">
+          {usePlaceholders
+            ? igTiles.map(({ bg, label }) => (
+                <a
+                  href="https://instagram.com/beattomar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ig-tile"
+                  style={`background: ${bg};`}
+                  aria-label={label}
+                />
+              ))
+            : igPosts.map(({ url, permalink, id }) => (
+                <a
+                  href={permalink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ig-tile"
+                  style="background: #111;"
+                >
+                  <img
+                    src={url}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    style="width:100%;height:100%;object-fit:cover;display:block;"
+                  />
+                </a>
+              ))
+          }
+        </div>
+
+        <div class="text-center reveal">
+          <a
+            href="https://instagram.com/beattomar"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 border border-white/15 rounded-full px-7 py-3 text-sm text-white/55 hover:text-white hover:border-white/35 transition-colors duration-200"
+          >
+            Ver perfil completo →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contacto -->
+    <section id="contacto" class="py-28 px-6">
+      <div class="max-w-3xl mx-auto">
+        <p class="text-gold text-xs font-semibold tracking-[0.4em] uppercase mb-4 text-center reveal">Contacto</p>
+        <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">Vamos começar</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <a
+            href="mailto:barbaraestanqueiro@gmail.com"
+            class="group border border-white/8 rounded-2xl p-8 text-center hover:border-teal transition-colors duration-300 reveal"
+          >
+            <div class="text-3xl mb-4">✉️</div>
+            <p class="text-white/30 text-xs mb-2 tracking-wider uppercase">Email</p>
+            <p class="text-white/60 group-hover:text-white transition-colors text-sm break-all">barbaraestanqueiro@gmail.com</p>
+          </a>
+          <a
+            href="tel:+351911911179"
+            class="group border border-white/8 rounded-2xl p-8 text-center hover:border-teal transition-colors duration-300 reveal"
+            style="transition-delay: 100ms"
+          >
+            <div class="text-3xl mb-4">📞</div>
+            <p class="text-white/30 text-xs mb-2 tracking-wider uppercase">Telemóvel</p>
+            <p class="text-white/60 group-hover:text-white transition-colors text-sm">+351 911 911 179</p>
+          </a>
+          <a
+            href="https://instagram.com/beattomar"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group border border-white/8 rounded-2xl p-8 text-center hover:border-teal transition-colors duration-300 reveal"
+            style="transition-delay: 200ms"
+          >
+            <div class="text-3xl mb-4">📸</div>
+            <p class="text-white/30 text-xs mb-2 tracking-wider uppercase">Instagram</p>
+            <p class="text-white/60 group-hover:text-white transition-colors text-sm">@beattomar</p>
+          </a>
+        </div>
+
+        <div class="mt-5 border border-white/8 rounded-2xl p-5 text-center reveal" style="transition-delay: 300ms">
+          <p class="text-white/30 text-sm">📍 Tomar, Portugal</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-8 px-6 text-center">
+      <p class="text-white/15 text-sm">© 2026 BEATT. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+      const observer = new IntersectionObserver(
+        (entries) => entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            observer.unobserve(e.target);
+          }
+        }),
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    </script>
+
+  </body>
+</html>
